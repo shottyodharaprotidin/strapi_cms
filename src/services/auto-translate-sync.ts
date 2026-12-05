@@ -55,6 +55,11 @@ interface SyncState {
 
 const timers = new Map<string, NodeJS.Timeout>();
 const running = new Set<string>();
+// Writing the English locale also touches the Bangla rows (Strapi keeps
+// non-localized fields in step across locales). Ignore those echo events for a
+// short while after our own writes, or every sync would trigger the next one.
+const ECHO_IGNORE_MS = 4000;
+const quietUntil = new Map<string, number>();
 
 function stateStore(strapi: Core.Strapi) {
   return strapi.store({ type: 'core', name: 'claude-translate' });
@@ -99,8 +104,9 @@ function hashSource(article: any): string {
 }
 
 /** Queue a sync for one article; repeated calls within DEBOUNCE_MS collapse into one. */
-export function scheduleArticleSync(strapi: Core.Strapi, documentId?: string) {
+export function scheduleArticleSync(strapi: Core.Strapi, documentId?: string, fromLifecycle = false) {
   if (!documentId) return;
+  if (fromLifecycle && (running.has(documentId) || (quietUntil.get(documentId) || 0) > Date.now())) return;
   clearTimeout(timers.get(documentId));
   timers.set(documentId, setTimeout(() => {
     timers.delete(documentId);
@@ -118,16 +124,19 @@ export function scheduleArticleSync(strapi: Core.Strapi, documentId?: string) {
         return recordFailure(strapi, documentId, message);
       })
       .catch(() => undefined)
-      .finally(() => running.delete(documentId));
+      .finally(() => {
+        running.delete(documentId);
+        quietUntil.set(documentId, Date.now() + ECHO_IGNORE_MS);
+      });
   }, DEBOUNCE_MS));
 }
 
-async function findEnglishBySlug(strapi: Core.Strapi, uid: string, slug?: string) {
+async function findEnglishBySlug(strapi: Core.Strapi, uid: string, slug?: string, field = 'slug') {
   if (!slug) return null;
   return strapi.documents(uid as any).findFirst({
     locale: TARGET_LOCALE,
     status: 'published',
-    filters: { slug },
+    filters: { [field]: slug },
   } as any);
 }
 
@@ -163,8 +172,12 @@ async function sharedFields(strapi: Core.Strapi, bn: any) {
     strapi.log.warn(`Auto-translate: no English category for "${catSlug}" — English article left without category`);
   }
 
-  const authorSlug = bn.author?.slug;
-  const enAuthor = await findEnglishBySlug(strapi, AUTHOR_UID, AUTHOR_SLUG_ALIASES[authorSlug] || authorSlug);
+  // The author type names its slug attribute "Slug".
+  const authorSlug = bn.author?.Slug || bn.author?.slug;
+  const enAuthor = await findEnglishBySlug(strapi, AUTHOR_UID, AUTHOR_SLUG_ALIASES[authorSlug] || authorSlug, 'Slug');
+  if (!enAuthor && authorSlug) {
+    strapi.log.warn(`Auto-translate: no English author for "${authorSlug}" — English article left without author`);
+  }
   if (enAuthor) {
     data.author = { set: [{ documentId: enAuthor.documentId, locale: TARGET_LOCALE }] };
   }
@@ -307,7 +320,7 @@ export function registerAutoTranslate(strapi: Core.Strapi) {
     const row = event?.result;
     // Only the published Bangla row matters; publish/unpublish create and delete it.
     if (row?.locale === SOURCE_LOCALE && row?.publishedAt) {
-      scheduleArticleSync(strapi, row.documentId);
+      scheduleArticleSync(strapi, row.documentId, true);
     }
   };
 
