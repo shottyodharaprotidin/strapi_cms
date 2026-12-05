@@ -23,6 +23,7 @@
   },
   "dependencies": {
     "@_sh/strapi-plugin-ckeditor": "^7.1.0",
+    "@anthropic-ai/sdk": "^1.17.0",
     "@aws-sdk/client-ses": "^3.1003.0",
     "@google-cloud/translate": "^9.4.1",
     "@strapi-community/plugin-seo": "^2.1.1",
