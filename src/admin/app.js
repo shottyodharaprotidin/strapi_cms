@@ -1,20 +1,55 @@
+import brandLogo from './extensions/brand-logo.png';
+import brandIcon from './extensions/brand-icon.png';
+import favicon from './extensions/favicon.ico';
+import { ChartPie, Earth, Feather, Discuss } from '@strapi/icons';
+
+// Newsroom brand palette (the site's pink, #eb0254).
+const brand = {
+  primary100: '#fdeef4',
+  primary200: '#f9c3d7',
+  primary500: '#f0357a',
+  primary600: '#eb0254',
+  primary700: '#b80042',
+  buttonPrimary500: '#f0357a',
+  buttonPrimary600: '#eb0254',
+};
+
 const config = {
   auth: {
-    logo: undefined,
+    logo: brandLogo,
   },
   head: {
-    favicon: undefined,
+    favicon,
     title: 'সত্যধারা প্রতিদিন',
   },
   menu: {
-    logo: undefined,
+    logo: brandIcon,
+  },
+  theme: {
+    light: {
+      colors: {
+        ...brand,
+        neutral100: '#f5f6f9',
+      },
+    },
+    dark: {
+      colors: {
+        ...brand,
+        primary100: '#3a0a1d',
+        primary200: '#6b0d33',
+        primary500: '#ff5a95',
+        primary600: '#f0357a',
+        primary700: '#ff86b2',
+      },
+    },
   },
   locales: ['bn'],
   translations: {
     en: {
-      'Auth.form.welcome.title': 'Welcome to Admin Portal',
-      'Auth.form.welcome.subtitle': 'Log in to your Account',
       'app.components.LeftMenu.navbrand.title': 'সত্যধারা প্রতিদিন',
+      'app.components.LeftMenu.navbrand.workplace': 'Newsroom',
+      'Auth.form.welcome.title': 'সত্যধারা প্রতিদিন Newsroom',
+      'Auth.form.welcome.subtitle': 'Sign in to the editorial dashboard',
     },
   },
   tutorials: false,
@@ -26,6 +61,47 @@ const config = {
 export default {
   config,
   register(app) {
+    // Newsroom widgets on the admin home page (data: src/plugins/newsroom).
+    const widgets = () => import('./extensions/newsroom/widgets');
+    app.widgets.register([
+      {
+        id: 'newsroom-stats',
+        icon: ChartPie,
+        title: { id: 'newsroom.widget.stats', defaultMessage: 'Newsroom at a glance' },
+        component: () => widgets().then((m) => m.StatsWidget),
+      },
+      {
+        id: 'newsroom-quick-actions',
+        icon: Feather,
+        title: { id: 'newsroom.widget.actions', defaultMessage: 'Write & publish' },
+        link: {
+          label: { id: 'newsroom.widget.actions.link', defaultMessage: 'All articles' },
+          href: '/content-manager/collection-types/api::article.article?plugins[i18n][locale]=bn-BD',
+        },
+        component: () => widgets().then((m) => m.QuickActionsWidget),
+      },
+      {
+        id: 'newsroom-translation',
+        icon: Earth,
+        title: { id: 'newsroom.widget.translation', defaultMessage: 'English edition' },
+        link: {
+          label: { id: 'newsroom.widget.translation.link', defaultMessage: 'English articles' },
+          href: '/content-manager/collection-types/api::article.article?plugins[i18n][locale]=en',
+        },
+        component: () => widgets().then((m) => m.TranslationWidget),
+      },
+      {
+        id: 'newsroom-engagement',
+        icon: Discuss,
+        title: { id: 'newsroom.widget.engagement', defaultMessage: 'Comments & top stories' },
+        link: {
+          label: { id: 'newsroom.widget.engagement.link', defaultMessage: 'Moderate' },
+          href: '/plugins/comments',
+        },
+        component: () => widgets().then((m) => m.EngagementWidget),
+      },
+    ]);
+
     app.customFields.register({
       name: 'tag-picker',
       type: 'string',

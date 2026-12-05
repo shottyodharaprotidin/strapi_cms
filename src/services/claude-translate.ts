@@ -44,6 +44,18 @@ export function translateModel(): string {
   return (process.env.TRANSLATE_MODEL || DEFAULT_MODEL).trim();
 }
 
+// USD per million tokens [input, output] — for the dashboard's spend estimate.
+const PRICES_PER_MTOK: Record<string, [number, number]> = {
+  'claude-opus-5-5': [4, 20],
+  'claude-sonnet-5-5': [2, 10],
+  'claude-haiku-5-5': [0.1, 0.5],
+};
+
+export function estimateCostUsd(model: string, inputTokens: number, outputTokens: number): number {
+  const [inPrice, outPrice] = PRICES_PER_MTOK[model] || PRICES_PER_MTOK[DEFAULT_MODEL];
+  return (inputTokens * inPrice + outputTokens * outPrice) / 1_000_000;
+}
+
 const SYSTEM_PROMPT = `You are the English-edition translator for Shottyodhara Protidin, a Bangladeshi daily news site. You translate articles written in Bangla into publication-ready English news copy.
 
 Accuracy rules (most important):

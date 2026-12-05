@@ -1,0 +1,11 @@
+{
+  "name": "newsroom",
+  "version": "1.0.0",
+  "description": "Newsroom dashboard data for the Shottyodhara Protidin admin home page",
+  "private": true,
+  "strapi": {
+    "kind": "plugin",
+    "name": "newsroom",
+    "displayName": "Newsroom"
+  }
+}

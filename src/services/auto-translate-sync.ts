@@ -25,6 +25,7 @@ import {
   translateArticleWithClaude,
   translateFieldsWithClaude,
   translateModel,
+  estimateCostUsd,
   slugify,
 } from './claude-translate.js';
 
@@ -59,6 +60,38 @@ function stateStore(strapi: Core.Strapi) {
   return strapi.store({ type: 'core', name: 'claude-translate' });
 }
 
+const MAX_FAILURES = 20;
+
+/** Monthly Claude usage + recent failures, read by the admin dashboard (newsroom plugin). */
+async function recordUsage(strapi: Core.Strapi, model: string, inputTokens: number, outputTokens: number) {
+  const store = stateStore(strapi);
+  const key = `usage:${new Date().toISOString().slice(0, 7)}`;
+  const prev: any = (await store.get({ key })) || {};
+  await store.set({
+    key,
+    value: {
+      translations: (prev.translations || 0) + 1,
+      inputTokens: (prev.inputTokens || 0) + inputTokens,
+      outputTokens: (prev.outputTokens || 0) + outputTokens,
+      costUsd: +((prev.costUsd || 0) + estimateCostUsd(model, inputTokens, outputTokens)).toFixed(6),
+    },
+  });
+}
+
+async function recordFailure(strapi: Core.Strapi, documentId: string, error: string | null) {
+  const store = stateStore(strapi);
+  const list: any[] = ((await store.get({ key: 'failures' })) as any[]) || [];
+  const rest = list.filter((f) => f.documentId !== documentId);
+  if (error) {
+    const bn: any = await strapi.documents(ARTICLE_UID as any)
+      .findOne({ documentId, locale: SOURCE_LOCALE } as any).catch(() => null);
+    rest.unshift({ documentId, title: bn?.title || documentId, error, at: new Date().toISOString() });
+  } else if (rest.length === list.length) {
+    return; // nothing to clear
+  }
+  await store.set({ key: 'failures', value: rest.slice(0, MAX_FAILURES) });
+}
+
 function hashSource(article: any): string {
   return createHash('sha256')
     .update([article.title || '', article.excerpt || '', article.content || ''].join('\u0000'))
@@ -78,7 +111,13 @@ export function scheduleArticleSync(strapi: Core.Strapi, documentId?: string) {
     }
     running.add(documentId);
     syncEnglishArticle(strapi, documentId)
-      .catch((err: any) => strapi.log.error(`Auto-translate: article ${documentId} failed: ${err?.message || err}`))
+      .then(() => recordFailure(strapi, documentId, null))
+      .catch((err: any) => {
+        const message = err?.message || String(err);
+        strapi.log.error(`Auto-translate: article ${documentId} failed: ${message}`);
+        return recordFailure(strapi, documentId, message);
+      })
+      .catch(() => undefined)
       .finally(() => running.delete(documentId));
   }, DEBOUNCE_MS));
 }
@@ -181,6 +220,7 @@ async function syncEnglishArticle(strapi: Core.Strapi, documentId: string) {
         metaDescription: article.seoDescription || article.excerpt,
       },
     });
+    await recordUsage(strapi, usage.model, usage.inputTokens, usage.outputTokens).catch(() => undefined);
     usageNote = ` [${usage.model}, ${usage.inputTokens} in / ${usage.outputTokens} out tokens, ${Math.round((Date.now() - started) / 1000)}s]`;
   } else if (manuallyEdited) {
     strapi.log.info(`Auto-translate: English version of ${documentId} was edited by hand — keeping its text, syncing other fields`);

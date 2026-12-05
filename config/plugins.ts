@@ -119,5 +119,10 @@ export default ({ env }) => {
   'webp-converter': {
     enabled: false, // Disabled due to Windows PNG upload crash issues
   },
+  // Local plugin: data for the newsroom widgets on the admin home page.
+  newsroom: {
+    enabled: true,
+    resolve: './src/plugins/newsroom',
+  },
   });
 };
