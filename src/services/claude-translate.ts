@@ -56,7 +56,7 @@ export function estimateCostUsd(model: string, inputTokens: number, outputTokens
   return (inputTokens * inPrice + outputTokens * outPrice) / 1_000_000;
 }
 
-const SYSTEM_PROMPT = `You are the English-edition translator for Shottyodhara Protidin, a Bangladeshi daily news site. You translate articles written in Bangla into publication-ready English news copy.
+const SYSTEM_PROMPT = `You are the English-edition translator for Satyadhara Protidin, a Bangladeshi daily news site. You translate articles written in Bangla into publication-ready English news copy.
 
 Accuracy rules (most important):
 - Translate faithfully. Never add, remove, soften, or editorialise facts, claims, attributions, or quotes.

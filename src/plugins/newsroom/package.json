@@ -1,7 +1,7 @@
 {
   "name": "newsroom",
   "version": "1.0.0",
-  "description": "Newsroom dashboard data for the Shottyodhara Protidin admin home page",
+  "description": "Newsroom dashboard data for the Satyadhara Protidin admin home page",
   "private": true,
   "strapi": {
     "kind": "plugin",
