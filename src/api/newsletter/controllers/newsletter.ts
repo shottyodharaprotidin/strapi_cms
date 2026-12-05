@@ -67,14 +67,14 @@ export default factories.createCoreController('api::newsletter.newsletter', ({ s
         if (emailPluginService && payload.email) {
           await emailPluginService.send({
             to: payload.email,
-            subject: 'Newsletter Subscription Confirmed — Satyadhara Protidin',
-            text: `Thank you for subscribing to Satyadhara Protidin newsletter!\n\nYou will receive our latest news and updates.\n\nSatyadhara Protidin Team`,
+            subject: 'Newsletter Subscription Confirmed — Shottyodhara Protidin',
+            text: `Thank you for subscribing to Shottyodhara Protidin newsletter!\n\nYou will receive our latest news and updates.\n\nShottyodhara Protidin Team`,
             html: `
               <h2>Thank you for subscribing!</h2>
-              <p>You have successfully subscribed to the <strong>Satyadhara Protidin</strong> newsletter.</p>
+              <p>You have successfully subscribed to the <strong>Shottyodhara Protidin</strong> newsletter.</p>
               <p>You will receive our latest news and updates directly in your inbox.</p>
               <br>
-              <p>— Satyadhara Protidin Team</p>
+              <p>— Shottyodhara Protidin Team</p>
             `,
           });
         }
@@ -142,14 +142,14 @@ export default factories.createCoreController('api::newsletter.newsletter', ({ s
       if (emailPluginService && data?.email) {
         await emailPluginService.send({
           to: data.email,
-          subject: 'Newsletter Subscription Confirmed — Satyadhara Protidin',
-          text: `Thank you for subscribing to Satyadhara Protidin newsletter!\n\nYou will receive our latest news and updates.\n\nSatyadhara Protidin Team`,
+          subject: 'Newsletter Subscription Confirmed — Shottyodhara Protidin',
+          text: `Thank you for subscribing to Shottyodhara Protidin newsletter!\n\nYou will receive our latest news and updates.\n\nShottyodhara Protidin Team`,
           html: `
             <h2>Thank you for subscribing!</h2>
-            <p>You have successfully subscribed to the <strong>Satyadhara Protidin</strong> newsletter.</p>
+            <p>You have successfully subscribed to the <strong>Shottyodhara Protidin</strong> newsletter.</p>
             <p>You will receive our latest news and updates directly in your inbox.</p>
             <br>
-            <p>— Satyadhara Protidin Team</p>
+            <p>— Shottyodhara Protidin Team</p>
           `,
         });
       }
