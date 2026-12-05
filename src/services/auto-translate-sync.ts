@@ -249,6 +249,14 @@ async function syncEnglishArticle(strapi: Core.Strapi, documentId: string) {
   const publish = shouldAutoPublish() && (!manuallyEdited || !!enPublished);
   if (publish) {
     await docs.publish({ documentId, locale: TARGET_LOCALE } as any);
+    // Same publish time as the Bangla original, so both home pages list the
+    // stories in the same order and show the same date.
+    if (bn.publishedAt) {
+      await strapi.db.query(ARTICLE_UID as any).updateMany({
+        where: { documentId, locale: TARGET_LOCALE, publishedAt: { $notNull: true } },
+        data: { publishedAt: bn.publishedAt },
+      });
+    }
   }
 
   const latest: any = await docs.findOne({ documentId, locale: TARGET_LOCALE, status: 'draft' } as any);
