@@ -165,7 +165,10 @@ async function sharedFields(strapi: Core.Strapi, bn: any) {
   }
 
   const catSlug = bn.category?.slug;
-  const enCategory = await findEnglishBySlug(strapi, CATEGORY_UID, CATEGORY_SLUG_ALIASES[catSlug] || catSlug);
+  // Same slug in both editions (needed for /politics <-> /en/politics); the
+  // alias covers sections whose English slug differs.
+  const enCategory = (await findEnglishBySlug(strapi, CATEGORY_UID, catSlug))
+    || (CATEGORY_SLUG_ALIASES[catSlug] ? await findEnglishBySlug(strapi, CATEGORY_UID, CATEGORY_SLUG_ALIASES[catSlug]) : null);
   if (enCategory) {
     data.category = { set: [{ documentId: enCategory.documentId, locale: TARGET_LOCALE }] };
   } else if (catSlug) {
