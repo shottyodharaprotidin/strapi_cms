@@ -1,0 +1,11 @@
+{
+  "name": "two-factor",
+  "version": "1.0.0",
+  "description": "Authenticator-app (TOTP) two-factor login for the Strapi admin panel",
+  "private": true,
+  "strapi": {
+    "kind": "plugin",
+    "name": "two-factor",
+    "displayName": "Two-factor login"
+  }
+}

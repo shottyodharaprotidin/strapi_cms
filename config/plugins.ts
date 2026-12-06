@@ -124,5 +124,10 @@ export default ({ env }) => {
     enabled: true,
     resolve: './src/plugins/newsroom',
   },
+  // Local plugin: authenticator-app two-factor login for the admin panel.
+  'two-factor': {
+    enabled: true,
+    resolve: './src/plugins/two-factor',
+  },
   });
 };

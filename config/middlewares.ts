@@ -54,6 +54,8 @@ export default [
       },
     },
   },
+  // Two-factor login for the admin panel (needs the parsed request body).
+  'global::two-factor',
   'strapi::session',
   'strapi::favicon',
   'strapi::public',

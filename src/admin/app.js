@@ -2,6 +2,7 @@ import brandLogo from './extensions/brand-logo.png';
 import brandIcon from './extensions/brand-icon.png';
 import favicon from './extensions/favicon.ico';
 import { ChartPie, Earth, Feather, Discuss } from '@strapi/icons';
+import { installTwoFactorLoginPrompt } from './extensions/two-factor/login-prompt';
 
 // Newsroom brand palette (the site's pink, #eb0254).
 const brand = {
@@ -61,6 +62,20 @@ const config = {
 export default {
   config,
   register(app) {
+    // Two-factor login: code prompt on the login page, and the settings page
+    // (server side: src/plugins/two-factor, src/middlewares/two-factor.ts).
+    installTwoFactorLoginPrompt();
+    app.addSettingsLink(
+      { id: 'security', intlLabel: { id: 'two-factor.section', defaultMessage: 'Security' } },
+      {
+        id: 'two-factor',
+        to: 'two-factor',
+        intlLabel: { id: 'two-factor.link', defaultMessage: 'Two-factor login' },
+        Component: () => import('./extensions/two-factor/SettingsPage'),
+        permissions: [],
+      },
+    );
+
     // Newsroom widgets on the admin home page (data: src/plugins/newsroom).
     const widgets = () => import('./extensions/newsroom/widgets');
     app.widgets.register([
